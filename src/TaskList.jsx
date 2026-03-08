@@ -24,6 +24,12 @@ const Task = ({ task }) => {
   const [edit, setEdit] = useState(false);
   const [text, setText] = useState(task.text);
 
+  const handleText = (text) => {
+    const changed = {...task, text};
+    ops.edit(changed);
+    setEdit(false);
+  }
+
   let taskContent = edit ? (
     <>
       <input
@@ -32,10 +38,7 @@ const Task = ({ task }) => {
         onChange={(e) => setText(e.target.value)}
       />
       <button
-        onClick={() => {
-          ops.edit({ ...task, text });
-          setEdit(false);
-        }}
+        onClick={() => handleText(text)}
       >
         Save
       </button>
@@ -48,12 +51,17 @@ const Task = ({ task }) => {
     </>
   );
 
+  const handleDone = (v) => {
+    const changed = {...task, done: !!v};
+    ops.edit(changed);
+  };
+
   return (
     <>
       <input
         type="checkbox"
         checked={task.done}
-        onChange={(e) => ops.edit({ ...task, done: e.target.checked })}
+        onChange={(e) => handleDone(e.target.checked)}
       />
       {taskContent}
     </>

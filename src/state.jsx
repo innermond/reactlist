@@ -2,7 +2,7 @@ import { createContext, useContext, useReducer } from "react";
 
 const tasksReducer = (s, action) => {
   const id = crypto.randomUUID();
-  let tasks = [];
+  let tasks = s.tasks;
 
   switch (action.type) {
     case "filter":
@@ -14,7 +14,7 @@ const tasksReducer = (s, action) => {
 
     case "edit":
       tasks = tasks.map((task) =>
-        task.id === action.payload.id ? { ...task, ...action.payload } : task,
+        task.id === action.payload.id ? ({ ...task, ...action.payload }) : task
       );
       return { ...s, tasks};
 
@@ -48,7 +48,7 @@ const TasksProvider = ({ value, children }) => {
   const ops = {
     filter: (done) => dispatch({ type: "filter", payload: { done } }),
     add: (text) => dispatch({ type: "add", payload: { text } }),
-    edit: (task) => dispatch({ type: "edit", payload: { ...task } }),
+    edit: (task) => dispatch({ type: "edit", payload: task }),
     delete: (id) => dispatch({ type: "delete", payload: { id } }),
     sync: (obj) => dispatch({ type: "sync", payload: { obj } }),
     flag: (kind, v) => dispatch({ type: kind, payload: v }),

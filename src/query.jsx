@@ -24,6 +24,7 @@ const useQuerry = (q) => {
       try {
         ops.flag("error", false);
         ops.flag("loading", true);
+        //await new Promise(r => setTimeout(() => r(), 5000))
         const res = await fetch(`${API}?query=${s}`, {signal: x.signal});
         const data = await res.json();
         
