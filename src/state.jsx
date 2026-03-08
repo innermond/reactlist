@@ -1,29 +1,37 @@
 import { createContext, useContext, useReducer } from "react";
 
-const tasksReducer = ({ tasks, listFlag }, action) => {
+const tasksReducer = (s, action) => {
+  const id = crypto.randomUUID();
+  let tasks = [];
+
   switch (action.type) {
     case "filter":
-      return { tasks, listFlag: action.payload.done };
+      return { ...s, listFlag: action.payload.done };
 
     case "add":
-      const id = crypto.randomUUID();
-      tasks = [...tasks, { id, text: action.payload.text, done: false }];
-      return { tasks, listFlag };
+      tasks = [...s.tasks, { id, text: action.payload.text, done: false }];
+      return {...s, tasks};
 
     case "edit":
-      const changed = tasks.map((task) =>
+      tasks = tasks.map((task) =>
         task.id === action.payload.id ? { ...task, ...action.payload } : task,
       );
-      return { tasks: changed, listFlag };
+      return { ...s, tasks};
 
     case "delete":
-      const filtered = tasks.filter((task) => task.id !== action.payload.id);
-      return { tasks: filtered, listFlag };
+      tasks = tasks.filter((task) => task.id !== action.payload.id);
+      return { ...s, tasks};
 
     case "sync":
       return {
+        ...s,
         tasks: action.payload?.obj?.tasks ?? [],
-        listFlag: action.payload?.obj?.listFlag ?? null,
+      };
+
+    case "error":
+    case "loading":
+      return {...s,
+        [action.type]: action.payload,
       };
 
     default: {
@@ -36,7 +44,6 @@ const TasksContext = createContext(null);
 
 const TasksProvider = ({ value, children }) => {
   const [data, dispatch] = useReducer(tasksReducer, value);
-  const { tasks, listFlag } = data;
 
   const ops = {
     filter: (done) => dispatch({ type: "filter", payload: { done } }),
@@ -44,6 +51,7 @@ const TasksProvider = ({ value, children }) => {
     edit: (task) => dispatch({ type: "edit", payload: { ...task } }),
     delete: (id) => dispatch({ type: "delete", payload: { id } }),
     sync: (obj) => dispatch({ type: "sync", payload: { obj } }),
+    flag: (kind, v) => dispatch({ type: kind, payload: v }),
   };
 
   return <TasksContext value={[data, ops]}>{children}</TasksContext>;
@@ -51,5 +59,5 @@ const TasksProvider = ({ value, children }) => {
 
 const useTasks = () => useContext(TasksContext);
 
-export default TasksProvider;
 export { useTasks };
+export default TasksProvider;

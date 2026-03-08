@@ -1,23 +1,23 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, } from "react";
 import TasksProvider from "./state";
 import TaskList from "./TaskList";
 import TaskAdd from "./TaskAdd";
 import TaskFilter from "./TaskFilter";
 import TaskQ from "./TaskQ";
+import TaskInfo from "./TaskInfo";
 
 const zero = {
-  tasks: [
-    { id: crypto.randomUUID(), text: "Philosopher’s Path", done: true },
-    { id: crypto.randomUUID(), text: "Visit the temple", done: false },
-    { id: crypto.randomUUID(), text: "Drink matcha", done: false },
-  ],
+  tasks: [],
   listFlag: null,
+  loading: false,
+  error: false,
 };
 
 const App = () => {
   const [reset, setReset] = useState(crypto.randomUUID());
   return (
     <TasksProvider key={reset} value={zero}>
+      <TaskInfo />
       <TaskQ />
       <TaskFilter />
       <TaskAdd />

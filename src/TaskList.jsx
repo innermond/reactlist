@@ -19,7 +19,7 @@ const TaskList = () => {
 };
 
 const Task = ({ task }) => {
-  const [{ tasks }, ops] = useTasks();
+  const [, ops] = useTasks();
 
   const [edit, setEdit] = useState(false);
   const [text, setText] = useState(task.text);
@@ -42,7 +42,7 @@ const Task = ({ task }) => {
     </>
   ) : (
     <>
-      {task.text}
+      <a target="_blank" rel="noopener noreferrer" href={task.url ?? '#' }>{task.text}</a>
       <button onClick={() => setEdit(true)}>Edit</button>
       <button onClick={() => ops.delete(task.id)}>Delete</button>
     </>
